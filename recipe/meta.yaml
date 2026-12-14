@@ -16,7 +16,7 @@ source:
     - 0002-Assume-no-ARM-test-features-when-cross-compiling.patch  # [build_platform != target_platform]
 
 build:
-  number: 0
+  number: 1
   skip: true  # [not linux]
 
 requirements:
@@ -37,12 +37,17 @@ requirements:
 
 test:
   requires:
+    - {{ compiler("c") }}
     - perl
   files:
     - massif.out
+    - strnlen.c
   commands:
     - valgrind --help
     - valgrind ls -l
+    # Verify that the string functions do not give false reports
+    - ${CC} -g strnlen.c -o strnlen
+    - valgrind --error-exitcode=1 ./strnlen
     # Verify that #10 has been resolved
     - ms_print massif.out
 
